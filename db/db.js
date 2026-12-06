@@ -1,12 +1,24 @@
+
 const mongoose = require('mongoose');
 
 const mongoURI = process.env.MONGODB_URI;
 
-mongoose.connect(mongoURI)
-    .then(() => console.log('✅ MongoDB connected successfully to', mongoURI.includes('@') ? 'Remote DB' : 'Local DB'))
-    .catch(err => {
-        console.error('❌ MongoDB connection error:', err.message);
-        console.log('💡 Tip: Ensure your MongoDB service is running. On Windows, use "Start-Service -Name MongoDB" in PowerShell.');
-    });
+const connectDB = async () => {
+    try {
+        if (!mongoURI) {
+            throw new Error('MONGODB_URI is missing in Environment Variables');
+        }
 
-module.exports = mongoose;
+        await mongoose.connect(mongoURI, {
+            serverSelectionTimeoutMS: 10000
+        });
+
+        console.log('MongoDB Atlas connected successfully');
+
+    } catch (error) {
+        console.error('MongoDB connection failed:', error.message);
+        process.exit(1);
+    }
+};
+
+module.exports = connectDB;
